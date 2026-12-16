@@ -18,39 +18,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg:#f3f5fb;
-      --bg2:#eaedf6;
-      --surf:#ffffff;
-      --surf2:#f1f4fb;
-      --surf3:#e6eaf4;
-      --line:rgba(15,23,42,.08);
-      --line2:rgba(15,23,42,.14);
-      --txt:#16213c;
-      --muted:#64748b;
-      --muted2:#9aa6bf;
-      --orange:#f97316;
-      --orange-soft:rgba(249,115,22,.12);
-      --cyan:#0891b2;
-      --green:#16a34a;
-      --green-soft:rgba(22,163,74,.12);
-      --red:#ef4444;
-      --red-soft:rgba(239,68,68,.10);
-      --violet:#7c3aed;
-      --pink:#db2777;
-      --teal:#0d9488;
-      --amber:#d97706;
+      --bg:#f3f5fb; --surf:#ffffff; --surf2:#f1f4fb; --surf3:#e6eaf4;
+      --line:rgba(15,23,42,.08); --line2:rgba(15,23,42,.14);
+      --txt:#16213c; --muted:#64748b; --muted2:#9aa6bf;
+      --orange:#f97316; --orange-soft:rgba(249,115,22,.12);
+      --green:#16a34a; --green-soft:rgba(22,163,74,.12);
+      --red:#ef4444; --red-soft:rgba(239,68,68,.10);
     }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; min-width:0; }
     html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-    html, body { width:100%; max-width:100%; height:100%; overflow-x:hidden; overflow-y:hidden; }
+    html, body { width:100%; height:100%; overflow:hidden; }
     img, svg { max-width:100%; }
-    /* Empêche les enfants flex/grid de refuser de rétrécir (débordement horizontal) */
-    .ticker-main, .minis, .chrono, .qt-switch, .shoot-grid, .shoot-btns,
-    .tiles, .tile-row, .quick-actions, .export-grid, .field-row,
-    .tabbar, .ticker-top { min-width:0; }
-    .ticker-main > *, .minis > *, .chrono > *, .qt-switch > *, .shoot-grid > *,
-    .shoot-btns > *, .tiles > *, .tile-row > *, .quick-actions > *,
-    .export-grid > *, .field-row > *, .tabbar > * { min-width:0; }
     body {
       background:
         radial-gradient(1100px 560px at 50% -12%, rgba(249,115,22,.10), transparent 60%),
@@ -60,351 +38,277 @@
       font-family:'Outfit', system-ui, sans-serif;
       -webkit-font-smoothing:antialiased;
       user-select:none;
-      overscroll-behavior-y:none;
+      overscroll-behavior:none;
     }
     input, button, select { font:inherit; color:inherit; }
-    button { cursor:pointer; border:none; background:none; }
+    button { cursor:pointer; border:none; background:none; touch-action:manipulation; }
 
+    /* ====== CADRE : l'appli occupe exactement l'écran ====== */
     .app {
-      width:100%; max-width:100%; height:100vh; height:100dvh;
-      display:flex; flex-direction:column;
+      width:100%; height:100vh; height:100dvh;
+      display:flex; flex-direction:column; overflow:hidden;
       padding-top:env(safe-area-inset-top,0);
-      position:relative; overflow-x:clip; overflow-y:hidden;
+      padding-left:env(safe-area-inset-left,0); padding-right:env(safe-area-inset-right,0);
     }
     @media (min-width:1024px) {
       .app { max-width:520px; margin:0 auto; box-shadow:0 0 60px -20px rgba(15,23,42,.25); }
     }
-    .scroll {
-      flex:1; overflow-y:auto; overflow-x:hidden;
-      padding:0 12px calc(84px + env(safe-area-inset-bottom,0));
-      -webkit-overflow-scrolling:touch;
-    }
+    .scroll { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:0 10px 14px; -webkit-overflow-scrolling:touch; }
+    .scroll.fit { overflow:hidden; display:flex; flex-direction:column; padding-bottom:8px; }
 
-    /* ====== HEADER SCORE TICKER ====== */
-    .topwrap { padding:14px 14px 0; }
+    /* ====== EN-TÊTE COMPACT ====== */
+    .topwrap { flex:none; padding:8px 10px 0; }
     .ticker {
-      background:linear-gradient(135deg, #ffffff 0%, #fbfcff 100%);
-      border:1px solid var(--line);
-      border-radius:22px;
-      padding:14px 16px 16px;
-      box-shadow:0 18px 44px -22px rgba(15,23,42,.28), inset 0 1px 0 rgba(255,255,255,.7);
-      position:relative; overflow:hidden;
+      background:linear-gradient(135deg,#ffffff 0%,#fbfcff 100%);
+      border:1px solid var(--line); border-radius:18px; padding:9px 11px 10px;
+      box-shadow:0 14px 34px -22px rgba(15,23,42,.3);
     }
-    .ticker::before {
-      content:''; position:absolute; inset:0;
-      background:linear-gradient(90deg, transparent, rgba(249,115,22,.05), transparent);
-      pointer-events:none;
-    }
-    .ticker-top {
-      display:flex; align-items:center; justify-content:space-between; gap:8px;
-      margin-bottom:10px;
-    }
-    .brand { display:flex; align-items:center; gap:8px; }
-    .brand-dot {
-      width:30px; height:30px; border-radius:9px;
-      background:linear-gradient(135deg,var(--orange),#ff9d4d);
-      display:flex; align-items:center; justify-content:center;
-      font-size:1rem; box-shadow:0 4px 14px rgba(255,122,26,.4);
-    }
-    .brand-name { font-family:'Bebas Neue', sans-serif; font-size:1.35rem; letter-spacing:.06em; line-height:1; }
-    .brand-sub { font-size:.62rem; color:var(--muted); letter-spacing:.16em; text-transform:uppercase; margin-top:1px; }
-
-    .qt-pill {
-      display:flex; align-items:center; gap:6px;
-      background:var(--surf2); border:1px solid var(--line2);
-      border-radius:999px; padding:5px 12px;
-      font-family:'Bebas Neue', sans-serif; font-size:1rem; letter-spacing:.05em;
-    }
-    .qt-pill .dot { width:7px; height:7px; border-radius:50%; background:var(--muted2); }
-    .qt-pill.run .dot { background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 1.3s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
-
-    .ticker-main {
-      display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end;
-    }
-    .player-name { font-family:'Bebas Neue', sans-serif; font-size:1.45rem; letter-spacing:.04em; line-height:1; color:var(--txt); }
-    .player-meta { font-size:.72rem; color:var(--muted); margin-top:3px; }
+    .t1 { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+    .player-name { font-family:'Bebas Neue',sans-serif; font-size:1.35rem; letter-spacing:.04em; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .player-meta { font-size:.72rem; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .player-meta b { font-weight:700; }
+    .player-meta .on { color:var(--green); } .player-meta .off { color:var(--muted); }
+    .ptsbox { text-align:right; }
     .pts-big {
-      font-family:'Bebas Neue', sans-serif; font-size:3.6rem; line-height:.82;
+      font-family:'Bebas Neue',sans-serif; font-size:2.7rem; line-height:.85;
       background:linear-gradient(180deg,#fb923c,#ea580c);
       -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-      text-align:right;
     }
-    .pts-label { font-size:.6rem; color:var(--muted); letter-spacing:.18em; text-transform:uppercase; text-align:right; margin-top:2px; }
+    .pts-label { font-size:.56rem; color:var(--muted); letter-spacing:.16em; text-transform:uppercase; }
 
-    .minis {
-      display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:10px;
-    }
-    .mini {
-      background:var(--surf2); border:1px solid var(--line);
-      border-radius:11px; padding:7px 2px; text-align:center;
-    }
-    .mini-v { font-family:'Bebas Neue', sans-serif; font-size:1.2rem; line-height:1; }
-    .mini-l { font-size:.53rem; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; margin-top:1px; }
-
-    /* ====== CHRONO BAR ====== */
-    .chrono {
-      margin-top:9px; display:flex; align-items:center; gap:7px;
-    }
+    .chrono { margin-top:8px; display:grid; grid-template-columns:auto 1fr 40px 1.15fr; gap:6px; height:40px; }
     .chrono-time {
-      flex:0 0 auto; min-width:88px;
-      background:var(--surf2); border:1px solid var(--line2); border-radius:12px;
-      padding:9px 0; text-align:center;
-      font-family:'Bebas Neue', sans-serif; font-size:1.6rem; letter-spacing:.04em; line-height:1;
+      min-width:74px; background:var(--surf2); border:1px solid var(--line2); border-radius:11px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Bebas Neue',sans-serif; font-size:1.45rem; letter-spacing:.04em; line-height:1;
     }
-    .chrono-time.run { color:var(--green); border-color:rgba(52,211,153,.4); }
-    .chrono-btn {
-      flex:1; height:43px; border-radius:12px; border:1px solid var(--line2);
-      font-family:'Bebas Neue', sans-serif; font-size:1.1rem; letter-spacing:.06em;
-      display:flex; align-items:center; justify-content:center; gap:5px;
-      background:var(--surf2);
+    .chrono-time.run { color:var(--green); border-color:rgba(52,211,153,.45); }
+    .chrono-btn, .court-btn, .chrono-reset {
+      border-radius:11px; border:1px solid var(--line2); background:var(--surf2);
+      font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:.05em;
+      display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;
     }
     .chrono-btn.play { background:var(--green-soft); border-color:rgba(52,211,153,.45); color:var(--green); }
     .chrono-btn.pause { background:var(--red-soft); border-color:rgba(251,93,93,.4); color:var(--red); }
-    .chrono-btn:active { transform:scale(.96); }
-    .chrono-reset {
-      flex:0 0 auto; width:43px; height:43px; border-radius:12px;
-      background:var(--surf2); border:1px solid var(--line2);
-      display:flex; align-items:center; justify-content:center; font-size:1.1rem;
-    }
-    .chrono-reset:active { transform:scale(.94); }
+    .chrono-reset { font-family:inherit; font-size:1.05rem; }
+    .court-btn.on { background:var(--green); border-color:var(--green); color:#fff; }
+    .court-btn.off { background:var(--surf3); color:var(--muted); }
+    .chrono-btn:active, .court-btn:active, .chrono-reset:active { transform:scale(.96); }
 
-    .qt-switch { display:flex; gap:5px; margin-top:7px; }
+    .qt-switch { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-top:6px; height:32px; }
     .qt-tab {
-      flex:1; padding:7px 0; border-radius:10px;
-      background:var(--surf2); border:1px solid var(--line);
-      font-family:'Bebas Neue', sans-serif; font-size:.92rem; letter-spacing:.04em; color:var(--muted);
-      text-align:center;
+      border-radius:9px; background:var(--surf2); border:1px solid var(--line);
+      font-family:'Bebas Neue',sans-serif; font-size:.95rem; letter-spacing:.04em; color:var(--muted);
     }
     .qt-tab.active { background:var(--orange-soft); border-color:rgba(255,122,26,.5); color:var(--orange); }
-    .qt-tab:active { transform:scale(.96); }
 
-    /* ====== SECTION TITLE ====== */
-    .sec-title {
-      display:flex; align-items:center; gap:8px;
-      font-family:'Bebas Neue', sans-serif; font-size:1rem; letter-spacing:.08em;
-      color:var(--muted); margin:14px 4px 8px; text-transform:uppercase;
+    /* ====== ONGLET MATCH : grille qui remplit la hauteur restante ====== */
+    .mv { flex:1; min-height:0; display:grid; grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) 42px; gap:8px; padding-top:8px; }
+    .shots { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; min-height:0; }
+    .sc {
+      background:var(--surf); border:1px solid var(--line); border-radius:14px;
+      padding:6px 5px 5px; display:flex; flex-direction:column; min-height:0;
+      border-top:3px solid var(--accent);
     }
-    .sec-title::after { content:''; flex:1; height:1px; background:var(--line); }
-
-    /* ====== SHOOT CARDS ====== */
-    .shoot-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
-    .shoot-card {
-      background:var(--surf); border:1px solid var(--line);
-      border-radius:16px; padding:10px 8px 9px; position:relative; overflow:hidden;
-    }
-    .shoot-card::before {
-      content:''; position:absolute; top:0; left:0; right:0; height:3px;
-      background:var(--accent);
-    }
-    .shoot-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:4px; }
-    .shoot-title { font-family:'Bebas Neue', sans-serif; font-size:1.05rem; letter-spacing:.05em; color:var(--accent); }
-    .shoot-val { font-family:'Bebas Neue', sans-serif; font-size:1.6rem; line-height:1; }
-    .shoot-sub { font-size:.58rem; color:var(--muted); margin-bottom:7px; min-height:12px; }
-    .shoot-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .sc-head { display:flex; align-items:baseline; justify-content:space-between; gap:2px; }
+    .sc-title { font-family:'Bebas Neue',sans-serif; font-size:.98rem; letter-spacing:.03em; color:var(--accent); white-space:nowrap; }
+    .sc-val { font-family:'Bebas Neue',sans-serif; font-size:1.25rem; line-height:1; }
+    .sc-sub { font-size:.62rem; color:var(--muted); margin:1px 0 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sc-btns { flex:1; min-height:0; display:grid; grid-template-rows:1.3fr 1fr; gap:5px; }
     .sbtn {
-      height:68px; border-radius:12px; font-family:'Bebas Neue', sans-serif; font-size:2.2rem; line-height:1;
-      display:flex; align-items:center; justify-content:center;
-      border:1px solid var(--line2);
+      border-radius:10px; font-family:'Bebas Neue',sans-serif; font-size:clamp(1.3rem,4.2vh,2rem); line-height:1;
+      display:flex; align-items:center; justify-content:center; border:1px solid var(--line2); min-height:0;
     }
-    .sbtn.plus { background:var(--accent); color:#fff; border-color:transparent; box-shadow:0 4px 12px -4px var(--accent); }
+    .sbtn.plus { background:var(--accent); color:#fff; border-color:transparent; box-shadow:0 4px 12px -5px var(--accent); }
     .sbtn.minus { background:var(--surf2); color:var(--muted); }
     .sbtn:active { transform:scale(.93); }
 
-    /* ====== STAT TILES ====== */
-    .tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
-    .tile {
-      background:var(--surf); border:1px solid var(--line);
-      border-radius:16px; padding:10px; position:relative; overflow:hidden;
+    .game { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); gap:6px; min-height:0; }
+    .gb {
+      background:var(--surf); border:1px solid var(--line); border-radius:12px; border-top:3px solid var(--accent);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:0;
     }
-    .tile::before {
-      content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--accent);
-    }
-    .tile-title { font-family:'Bebas Neue', sans-serif; font-size:.98rem; letter-spacing:.05em; color:var(--accent); margin-bottom:7px; }
-    .tile-row { display:grid; gap:7px; }
-    .tile-row.two { grid-template-columns:1fr 1fr; }
-    .tbtn {
-      height:68px; border-radius:12px; border:1px solid var(--line2); background:var(--surf2);
-      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    }
-    .tbtn:active { transform:scale(.95); }
-    .tbtn-l { font-size:.68rem; letter-spacing:.05em; color:var(--muted); text-transform:uppercase; }
-    .tbtn-v { font-family:'Bebas Neue', sans-serif; font-size:1.9rem; line-height:1; }
+    .gb:active { transform:scale(.95); background:var(--surf2); }
+    .gb-l { font-size:.64rem; font-weight:600; letter-spacing:.02em; color:var(--muted); text-transform:uppercase; text-align:center; line-height:1.1; }
+    .gb-v { font-family:'Bebas Neue',sans-serif; font-size:clamp(1.35rem,4vh,1.9rem); line-height:1; }
+    .gb.warn { background:var(--red-soft); border-color:rgba(239,68,68,.45); }
+    .gb.warn .gb-v, .gb.warn .gb-l { color:var(--red); }
 
-    /* ====== IDENTITY (player tab) ====== */
-    .card {
-      background:var(--surf); border:1px solid var(--line);
-      border-radius:18px; padding:16px;
+    .undo {
+      border-radius:12px; border:1px solid var(--line2); background:var(--surf2);
+      font-weight:600; font-size:.95rem; display:flex; align-items:center; justify-content:center; gap:8px;
     }
+    .undo:active { transform:scale(.98); }
+
+    /* ====== ONGLETS JOUEUR / RÉSUMÉ ====== */
+    .sec-title {
+      display:flex; align-items:center; gap:8px;
+      font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.08em;
+      color:var(--muted); margin:14px 4px 8px; text-transform:uppercase;
+    }
+    .sec-title::after { content:''; flex:1; height:1px; background:var(--line); }
+    .card { background:var(--surf); border:1px solid var(--line); border-radius:18px; padding:16px; }
     .field { margin-bottom:14px; }
     .field:last-child { margin-bottom:0; }
     .field label { display:block; font-size:.7rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
     .field input {
       width:100%; height:46px; background:var(--surf2); border:1px solid var(--line2);
-      border-radius:13px; padding:0 14px; outline:none; font-size:1rem;
+      border-radius:13px; padding:0 14px; outline:none; font-size:1rem; user-select:text;
     }
     .field input:focus { border-color:var(--orange); }
     .field-row { display:grid; grid-template-columns:90px 1fr; gap:10px; }
+    .switch {
+      width:100%; height:46px; border-radius:13px; border:1px solid var(--line2); background:var(--surf2);
+      display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-weight:600;
+    }
+    .switch .pill { padding:4px 12px; border-radius:999px; background:var(--surf3); color:var(--muted); font-size:.85rem; }
+    .switch.on .pill { background:var(--orange); color:#fff; }
 
-    .big-jersey {
-      width:120px; height:120px; margin:4px auto 14px; position:relative;
-      display:flex; align-items:center; justify-content:center;
-    }
+    .big-jersey { width:110px; height:110px; margin:0 auto 12px; position:relative; display:flex; align-items:center; justify-content:center; }
     .big-jersey svg { width:100%; height:100%; }
-    .big-jersey .jn {
-      position:absolute; top:42%; left:50%; transform:translate(-50%,-50%);
-      font-family:'Bebas Neue', sans-serif; font-size:2.6rem; color:#0a0e1a; line-height:1;
-    }
+    .big-jersey .jn { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); font-family:'Bebas Neue',sans-serif; font-size:2.6rem; color:#0a0e1a; line-height:1; }
 
     .quick-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
     .qa {
-      height:56px; border-radius:13px; border:1px solid var(--line2); background:var(--surf2);
-      display:flex; align-items:center; justify-content:center; gap:8px;
-      font-weight:600; font-size:.95rem;
+      min-height:52px; border-radius:13px; border:1px solid var(--line2); background:var(--surf2);
+      display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; font-size:.95rem; padding:0 10px; text-align:center;
     }
     .qa:active { transform:scale(.97); }
+    .qa.primary { background:var(--orange); border-color:var(--orange); color:#fff; }
     .qa.danger { background:var(--red-soft); border-color:rgba(251,93,93,.4); color:var(--red); }
     .qa.full { grid-column:1 / -1; }
+    .saved-state { font-size:.78rem; color:var(--muted); text-align:center; margin-top:8px; }
+    .saved-state.ok { color:var(--green); }
 
-    /* ====== SUMMARY TAB ====== */
-    .stat-line {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:11px 0; border-bottom:1px solid var(--line);
-    }
+    .stat-line { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
     .stat-line:last-child { border-bottom:none; }
     .stat-line .k { color:var(--muted); font-size:.9rem; }
-    .stat-line .v { font-family:'Bebas Neue', sans-serif; font-size:1.3rem; letter-spacing:.03em; }
+    .stat-line .v { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:.03em; text-align:right; }
     .stat-line .v small { font-family:'Outfit'; font-size:.72rem; color:var(--muted); margin-left:5px; letter-spacing:0; }
 
-    .qt-table { width:100%; border-collapse:collapse; font-size:.78rem; }
+    .qt-table { width:100%; border-collapse:collapse; font-size:.8rem; }
     .qt-table th, .qt-table td { padding:7px 4px; text-align:center; border-bottom:1px solid var(--line); }
     .qt-table th { color:var(--muted); font-weight:600; font-size:.66rem; letter-spacing:.04em; text-transform:uppercase; }
-    .qt-table td:first-child, .qt-table th:first-child { text-align:left; font-family:'Bebas Neue',sans-serif; font-size:.95rem; letter-spacing:.04em; }
+    .qt-table td:first-child, .qt-table th:first-child { text-align:left; }
     .qt-table tr td:nth-child(2) { color:var(--orange); font-weight:700; }
+    .qt-table .del { color:var(--red); font-size:1rem; width:34px; height:34px; border-radius:9px; }
+    .empty { color:var(--muted); font-size:.9rem; line-height:1.45; }
 
     .export-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-top:8px; }
     .exp {
-      height:48px; border-radius:14px; border:1px solid var(--line2); background:var(--surf2);
+      height:52px; border-radius:14px; border:1px solid var(--line2); background:var(--surf2);
       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
       font-size:.78rem; font-weight:600;
     }
     .exp:active { transform:scale(.96); }
     .exp .ico { font-size:1rem; }
 
-    /* ====== BOTTOM TAB BAR ====== */
+    /* ====== BARRE D'ONGLETS (dans le flux : jamais par-dessus le contenu) ====== */
     .tabbar {
-      position:fixed; bottom:0; left:50%; transform:translateX(-50%);
-      width:100%; max-width:100%;
-      background:rgba(255,255,255,.94); backdrop-filter:blur(16px);
-      border-top:1px solid var(--line2);
-      box-shadow:0 -10px 30px -16px rgba(15,23,42,.18);
+      flex:none; background:rgba(255,255,255,.96);
+      border-top:1px solid var(--line2); box-shadow:0 -10px 30px -16px rgba(15,23,42,.18);
       display:grid; grid-template-columns:repeat(3,1fr);
-      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0));
-      z-index:50;
+      padding:5px 10px calc(5px + env(safe-area-inset-bottom,0));
     }
-    @media (min-width:1024px) { .tabbar { max-width:520px; } }
-    .tab {
-      display:flex; flex-direction:column; align-items:center; gap:3px;
-      padding:6px 0; border-radius:14px; color:var(--muted2);
-    }
+    .tab { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 0; border-radius:14px; color:var(--muted2); }
     .tab.active { color:var(--orange); }
-    .tab .ti { font-size:1.3rem; line-height:1; }
+    .tab .ti { font-size:1.2rem; line-height:1; }
     .tab .tl { font-size:.62rem; letter-spacing:.04em; font-weight:600; }
-    .tab:active { transform:scale(.92); }
 
-    /* ====== TOAST ====== */
     .toast {
-      position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom,0));
-      transform:translateX(-50%);
-      background:var(--surf); border:1px solid var(--line2);
-      color:var(--txt); padding:9px 18px; border-radius:999px;
-      font-size:.84rem; font-weight:600; z-index:60;
-      box-shadow:0 14px 34px -12px rgba(15,23,42,.3);
-      animation:toastIn .2s ease;
+      position:fixed; left:50%; bottom:calc(74px + env(safe-area-inset-bottom,0)); transform:translateX(-50%);
+      background:var(--surf); border:1px solid var(--line2); color:var(--txt);
+      padding:9px 18px; border-radius:999px; font-size:.86rem; font-weight:700; z-index:60; white-space:nowrap;
+      box-shadow:0 14px 34px -12px rgba(15,23,42,.3); animation:toastIn .2s ease;
     }
+    .toast.alert { background:var(--red); color:#fff; border-color:var(--red); }
     @keyframes toastIn { from{opacity:0; transform:translate(-50%,8px)} to{opacity:1; transform:translate(-50%,0)} }
 
-    /* ====== FOOTER (PI + KO-FI) ====== */
-    .footer {
-      margin-top:24px; padding:16px 4px 8px; text-align:center;
-      border-top:1px solid var(--line);
-    }
+    .footer { margin-top:24px; padding:16px 4px 8px; text-align:center; border-top:1px solid var(--line); }
     .kofi {
       display:inline-flex; align-items:center; gap:7px;
       background:linear-gradient(135deg,var(--orange),#ff9d4d); color:#1a0f04;
-      text-decoration:none; padding:11px 22px; border-radius:14px;
-      font-weight:800; font-size:.92rem;
+      text-decoration:none; padding:11px 22px; border-radius:14px; font-weight:800; font-size:.92rem;
       box-shadow:0 10px 26px -10px rgba(255,122,26,.7);
     }
-    .kofi:active { transform:scale(.97); }
     .kofi-note { font-size:.74rem; color:var(--muted); margin-top:9px; }
     .pi { font-size:.68rem; color:var(--muted2); margin-top:14px; line-height:1.5; }
 
-    .hidden { display:none !important; }
+    /* écrans très bas (petits téléphones avec barres du navigateur) */
+    @media (max-height:600px) {
+      .pts-big { font-size:2.3rem; }
+      .chrono { height:36px; margin-top:6px; }
+      .qt-switch { height:28px; }
+      .mv { grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) 38px; gap:6px; padding-top:6px; }
+      .sc-sub { margin-bottom:3px; }
+    }
+    @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
   </style>
 </head>
 <body>
 <div id="root"></div>
 <script>
-const {useState,useEffect,useRef,useCallback,useMemo} = React;
+const {useState,useEffect,useRef,useCallback} = React;
 const e = React.createElement;
 
-const COLORS = { two:'#f97316', three:'#0891b2', ft:'#16a34a', reb:'#7c3aed', ast:'#db2777', def:'#0d9488', misc:'#d97706' };
+const COLORS = { int:'#f97316', ext:'#ea580c', three:'#0891b2', ft:'#16a34a', reb:'#7c3aed', ast:'#db2777', def:'#0d9488', misc:'#d97706', foul:'#ef4444' };
 
+// twoMade / twoAttempted restent le total des 2 pts (intérieur + extérieur)
 const INIT_COUNTERS = {
   twoAttempted:0, twoMade:0,
+  twoIntAttempted:0, twoIntMade:0,
+  twoExtAttempted:0, twoExtMade:0,
   threeAttempted:0, threeMade:0,
   ftAttempted:0, ftMade:0,
   reboundsOff:0, reboundsDef:0,
   assists:0, interceptions:0, blocks:0,
-  turnovers:0, fouls:0
+  turnovers:0, fouls:0, foulsDrawn:0
 };
 const Q_KEYS = ['QT1','QT2','QT3','QT4','OT'];
 const STORAGE_KEY = 'stats-basket-joueur-parent-v1';
+const SEASON_KEY = 'stats-basket-joueur-parent-saison-v1';
 
 const initQuarterCounters = () => { const o={}; Q_KEYS.forEach(q=>o[q]={...INIT_COUNTERS}); return o; };
 const initQuarterTimes = () => ({QT1:0,QT2:0,QT3:0,QT4:0,OT:0});
 const initPlayTime = () => ({ total:0, quarterTimes:initQuarterTimes() });
 
 const fmt = s => String(Math.floor((s||0)/60)).padStart(2,'0')+':'+String((s||0)%60).padStart(2,'0');
-const pct = (m,a) => a ? ((m/a)*100).toFixed(1)+' %' : '';
-const pctMini = (m,a) => a ? Math.round((m/a)*100)+'%' : '0%';
-const slugify = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'_').replace(/^_+|_+$/g,'');
+const pct = (m,a) => a ? ((m/a)*100).toFixed(1).replace('.',',')+' %' : '';
+const pctMini = (m,a) => a ? Math.round((m/a)*100)+'%' : '–';
+const dec = v => (Math.round(v*10)/10).toString().replace('.',',');
+const slugify = s => (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\W+/g,'_').replace(/^_+|_+$/g,'');
 const deepClone = v => JSON.parse(JSON.stringify(v));
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const csvCell = v => { const s=String(v ?? ''); return /[;"\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+const ptsCalc = r => r.twoMade*2 + r.threeMade*3 + r.ftMade;
+const evalCalc = r => (ptsCalc(r) + r.reboundsOff + r.reboundsDef + r.assists + r.interceptions + r.blocks)
+  - ((r.twoAttempted-r.twoMade)+(r.threeAttempted-r.threeMade)+(r.ftAttempted-r.ftMade)+r.turnovers);
+const frDate = d => { const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||''); return m ? m[3]+'/'+m[2] : '–'; };
 function copyText(t){ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t); return Promise.reject(); }
 function dlFile(content,type,name){
-  const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob);
+  const bom = type.startsWith('text/csv') ? '﻿' : ''; // accents lisibles dans Excel
+  const blob=new Blob([bom+content],{type}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download=name;
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 
 function JerseySvg(){
   return e('svg', {viewBox:'0 0 120 110', xmlns:'http://www.w3.org/2000/svg'},
-    e('defs', null,
-      e('linearGradient', {id:'jg', x1:'0', y1:'0', x2:'0', y2:'1'},
-        e('stop', {offset:'0', stopColor:'#ff9d4d'}),
-        e('stop', {offset:'1', stopColor:'#ff7a1a'})
-      )
-    ),
-    e('path', {
-      d:'M35 8 C43 18, 77 18, 85 8 L103 16 L98 31 L98 91 C98 99 92 105 84 105 L36 105 C28 105 22 99 22 91 L22 31 L17 16 Z',
-      fill:'url(#jg)', stroke:'#0a0e1a', strokeWidth:3
-    }),
-    e('path', {
-      d:'M46 8 C48 15, 54 20, 60 20 C66 20, 72 15, 74 8',
-      fill:'none', stroke:'#0a0e1a', strokeWidth:3
-    })
+    e('defs', null, e('linearGradient', {id:'jg', x1:'0', y1:'0', x2:'0', y2:'1'},
+      e('stop', {offset:'0', stopColor:'#ff9d4d'}), e('stop', {offset:'1', stopColor:'#ff7a1a'}))),
+    e('path', {d:'M35 8 C43 18, 77 18, 85 8 L103 16 L98 31 L98 91 C98 99 92 105 84 105 L36 105 C28 105 22 99 22 91 L22 31 L17 16 Z', fill:'url(#jg)', stroke:'#0a0e1a', strokeWidth:3}),
+    e('path', {d:'M46 8 C48 15, 54 20, 60 20 C66 20, 72 15, 74 8', fill:'none', stroke:'#0a0e1a', strokeWidth:3})
   );
 }
 
 function App(){
-  const [tab, setTab] = useState('match'); // match | joueur | resume
+  const [tab, setTab] = useState('match');
   const [playerName, setPlayerName] = useState('');
   const [playerNumber, setPlayerNumber] = useState('');
   const [matchDate, setMatchDate] = useState('');
   const [opponent, setOpponent] = useState('');
   const [matchScore, setMatchScore] = useState('');
+  const [starter, setStarter] = useState(false);
 
   const [totals, setTotals] = useState({...INIT_COUNTERS});
   const [quarterStats, setQuarterStats] = useState(() => initQuarterCounters());
@@ -415,23 +319,26 @@ function App(){
   const [timerSec, setTimerSec] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [onCourt, setOnCourt] = useState(true);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(null);
+
+  const [season, setSeason] = useState(() => { try { const s=JSON.parse(localStorage.getItem(SEASON_KEY)); return Array.isArray(s)?s:[]; } catch(err){ return []; } });
+  const [matchId, setMatchId] = useState(null);
+  const [savedSig, setSavedSig] = useState('');
 
   const timerRef = useRef(null);
   const currentQRef = useRef('QT1');
   const quarterTimesRef = useRef(initQuarterTimes());
-  const onCourtRef = useRef(true);
   const historyRef = useRef([]);
+  const loadedRef = useRef(false);
 
   useEffect(()=>{ currentQRef.current = currentQ; }, [currentQ]);
   useEffect(()=>{ quarterTimesRef.current = quarterTimes; }, [quarterTimes]);
-  useEffect(()=>{ onCourtRef.current = onCourt; }, [onCourt]);
 
   const vibrate = useCallback(ms => { if(navigator.vibrate) navigator.vibrate(ms||10); }, []);
-  const flash = useCallback(msg => {
-    setNotice(msg);
+  const flash = useCallback((msg, alert) => {
+    setNotice({msg, alert:!!alert});
     window.clearTimeout(flash.tid);
-    flash.tid = window.setTimeout(()=>setNotice(''), 1300);
+    flash.tid = window.setTimeout(()=>setNotice(null), alert ? 2200 : 1300);
   }, []);
 
   const snapshot = useCallback(() => ({
@@ -443,41 +350,47 @@ function App(){
     if(historyRef.current.length>80) historyRef.current.shift();
   }, [snapshot]);
 
-  // --- Load ---
+  // --- Chargement ---
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if(!raw) return;
-      const s = JSON.parse(raw);
-      if(typeof s.playerName==='string') setPlayerName(s.playerName);
-      if(typeof s.playerNumber==='string') setPlayerNumber(s.playerNumber);
-      if(typeof s.matchDate==='string') setMatchDate(s.matchDate);
-      if(typeof s.opponent==='string') setOpponent(s.opponent);
-      if(typeof s.matchScore==='string') setMatchScore(s.matchScore);
-      if(s.totals) setTotals({...INIT_COUNTERS, ...s.totals});
-      if(s.quarterStats){ const q=initQuarterCounters(); Q_KEYS.forEach(k=>{ if(s.quarterStats[k]) q[k]={...INIT_COUNTERS, ...s.quarterStats[k]}; }); setQuarterStats(q); }
-      if(s.playTime) setPlayTime({ total:s.playTime.total||0, quarterTimes:{...initQuarterTimes(), ...(s.playTime.quarterTimes||{})} });
-      if(s.quarterTimes) setQuarterTimes({...initQuarterTimes(), ...s.quarterTimes});
-      if(s.currentQ) setCurrentQ(s.currentQ);
-      if(typeof s.timerSec==='number') setTimerSec(s.timerSec);
-      if(typeof s.onCourt==='boolean') setOnCourt(s.onCourt);
+      if(raw){
+        const s = JSON.parse(raw);
+        if(typeof s.playerName==='string') setPlayerName(s.playerName);
+        if(typeof s.playerNumber==='string') setPlayerNumber(s.playerNumber);
+        if(typeof s.matchDate==='string') setMatchDate(s.matchDate);
+        if(typeof s.opponent==='string') setOpponent(s.opponent);
+        if(typeof s.matchScore==='string') setMatchScore(s.matchScore);
+        if(typeof s.starter==='boolean') setStarter(s.starter);
+        if(s.totals) setTotals({...INIT_COUNTERS, ...s.totals});
+        if(s.quarterStats){ const q=initQuarterCounters(); Q_KEYS.forEach(k=>{ if(s.quarterStats[k]) q[k]={...INIT_COUNTERS, ...s.quarterStats[k]}; }); setQuarterStats(q); }
+        if(s.playTime) setPlayTime({ total:s.playTime.total||0, quarterTimes:{...initQuarterTimes(), ...(s.playTime.quarterTimes||{})} });
+        if(s.quarterTimes) setQuarterTimes({...initQuarterTimes(), ...s.quarterTimes});
+        if(s.currentQ) setCurrentQ(s.currentQ);
+        if(typeof s.timerSec==='number') setTimerSec(s.timerSec);
+        if(typeof s.onCourt==='boolean') setOnCourt(s.onCourt);
+        if(typeof s.matchId==='string') setMatchId(s.matchId);
+        if(typeof s.savedSig==='string') setSavedSig(s.savedSig);
+      }
     } catch(err){}
+    loadedRef.current = true;
   }, []);
 
-  // --- Autosave ---
+  // --- Sauvegarde automatique ---
   useEffect(() => {
+    if(!loadedRef.current) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        playerName, playerNumber, matchDate, opponent, matchScore,
-        totals, quarterStats, playTime, quarterTimes, currentQ, timerSec, onCourt
+        playerName, playerNumber, matchDate, opponent, matchScore, starter,
+        totals, quarterStats, playTime, quarterTimes, currentQ, timerSec, onCourt, matchId, savedSig
       }));
     } catch(err){}
-  }, [playerName, playerNumber, matchDate, opponent, matchScore, totals, quarterStats, playTime, quarterTimes, currentQ, timerSec, onCourt]);
+  }, [playerName, playerNumber, matchDate, opponent, matchScore, starter, totals, quarterStats, playTime, quarterTimes, currentQ, timerSec, onCourt, matchId, savedSig]);
+  useEffect(() => { try { localStorage.setItem(SEASON_KEY, JSON.stringify(season)); } catch(err){} }, [season]);
 
-  // --- Timer cleanup ---
   useEffect(() => () => { if(timerRef.current) clearInterval(timerRef.current); }, []);
 
-  // --- Accrue play time each tick when running & on court ---
+  // --- Temps de jeu : compte seulement quand le chrono tourne ET que le joueur est sur le terrain ---
   useEffect(() => {
     if(!timerRunning || !onCourt) return;
     setPlayTime(prev => {
@@ -496,7 +409,7 @@ function App(){
     if(timerRef.current){ clearInterval(timerRef.current); timerRef.current=null; }
     setTimerRunning(false);
   }, []);
-  const toggleTimer = useCallback(() => { timerRef.current ? pauseTimer() : startTimer(); }, [startTimer, pauseTimer]);
+  const toggleTimer = useCallback(() => { timerRef.current ? pauseTimer() : startTimer(); vibrate(8); }, [startTimer, pauseTimer, vibrate]);
   const resetTimer = useCallback(() => {
     pushHistory();
     setTimerSec(0);
@@ -504,6 +417,7 @@ function App(){
     vibrate(8);
   }, [pushHistory, vibrate]);
   const changeQuarter = useCallback((newQ) => {
+    if(newQ===currentQRef.current) return;
     pushHistory();
     setQuarterTimes(prev => ({...prev, [currentQRef.current]: timerSec}));
     pauseTimer();
@@ -511,8 +425,14 @@ function App(){
     setTimerSec(quarterTimesRef.current[newQ] || 0);
     vibrate(8);
   }, [pushHistory, pauseTimer, timerSec, vibrate]);
+  const toggleCourt = useCallback(() => {
+    pushHistory();
+    flash(onCourt ? 'Sur le banc : temps de jeu arrêté' : 'En jeu : temps de jeu compté');
+    setOnCourt(!onCourt);
+    vibrate(14);
+  }, [pushHistory, onCourt, flash, vibrate]);
 
-  // --- Stat application ---
+  // --- Saisie des stats ---
   const applyDelta = useCallback((recipe) => {
     pushHistory();
     const q = currentQRef.current;
@@ -526,18 +446,24 @@ function App(){
     vibrate(10);
   }, [pushHistory, vibrate]);
 
+  const SHOT_KEYS = { int:['twoIntAttempted','twoIntMade'], ext:['twoExtAttempted','twoExtMade'], three:['threeAttempted','threeMade'], ft:['ftAttempted','ftMade'] };
   const addShot = useCallback((type, made) => {
-    const map = { two:['twoAttempted','twoMade'], three:['threeAttempted','threeMade'], ft:['ftAttempted','ftMade'] };
-    const pair = map[type];
+    const [a,m] = SHOT_KEYS[type];
     applyDelta(obj => {
-      obj[pair[0]]+=1;
-      if(made) obj[pair[1]]+=1;
+      obj[a]+=1; if(made) obj[m]+=1;
+      if(type==='int' || type==='ext'){ obj.twoAttempted+=1; if(made) obj.twoMade+=1; }
     });
   }, [applyDelta]);
 
   const addOne = useCallback((key) => {
     applyDelta(obj => { obj[key]+=1; });
-  }, [applyDelta]);
+    if(key==='fouls'){
+      const n = totals.fouls + 1;
+      if(n===3){ flash('⚠ 3e faute', true); vibrate([60,60,60]); }
+      else if(n===4){ flash('⚠ 4e faute : attention !', true); vibrate([80,60,80,60,80]); }
+      else if(n>=5){ flash('5 fautes : exclu du match', true); vibrate(300); }
+    }
+  }, [applyDelta, totals.fouls, flash, vibrate]);
 
   const handleUndo = useCallback(() => {
     const prev = historyRef.current.pop();
@@ -549,316 +475,293 @@ function App(){
     flash('Annulé'); vibrate(10);
   }, [pauseTimer, flash, vibrate]);
 
-  const handleReset = useCallback(() => {
-    if(!window.confirm('Réinitialiser toutes les statistiques de ce match ?\n(Le nom et le numéro du joueur sont conservés.)')) return;
-    pushHistory();
+  // --- Saison : enregistrer le match, nouveau match, suppression ---
+  const sig = JSON.stringify([totals, playTime.total, opponent, matchDate, matchScore, starter, playerName, playerNumber]);
+  const hasStats = playTime.total>0 || Object.values(totals).some(v=>v>0);
+  const isSaved = !!matchId && sig===savedSig;
+
+  const saveMatch = useCallback(() => {
+    const id = matchId || Date.now().toString(36);
+    const rec = { id, date:matchDate, opponent:opponent.trim(), score:matchScore.trim(), name:playerName.trim(), number:playerNumber.trim(),
+      starter, time:playTime.total||0, totals:{...totals}, quarters:deepClone(quarterStats), quarterTimes:{...playTime.quarterTimes} };
+    setSeason(s => {
+      const list = s.some(r=>r.id===id) ? s.map(r=>r.id===id?rec:r) : [...s, rec];
+      return list.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+    });
+    setMatchId(id); setSavedSig(sig);
+    flash(matchId ? 'Match mis à jour dans la saison' : 'Match enregistré dans la saison'); vibrate(14);
+  }, [matchId, matchDate, opponent, matchScore, playerName, playerNumber, starter, playTime, totals, quarterStats, sig, flash, vibrate]);
+
+  const newMatch = useCallback(() => {
+    const msg = hasStats && !isSaved
+      ? 'Ce match n’est pas enregistré dans la saison.\nCommencer un nouveau match quand même ?\n(Le nom et le numéro du joueur sont conservés.)'
+      : 'Commencer un nouveau match ?\n(Le nom et le numéro du joueur sont conservés.)';
+    if(!window.confirm(msg)) return;
     pauseTimer();
-    setTotals({...INIT_COUNTERS});
-    setQuarterStats(initQuarterCounters());
-    setPlayTime(initPlayTime());
-    setQuarterTimes(initQuarterTimes());
-    setCurrentQ('QT1');
-    setTimerSec(0);
-    setOnCourt(true);
-    flash('Match réinitialisé'); vibrate(16);
-  }, [pushHistory, pauseTimer, flash, vibrate]);
+    historyRef.current = [];
+    setTotals({...INIT_COUNTERS}); setQuarterStats(initQuarterCounters()); setPlayTime(initPlayTime());
+    setQuarterTimes(initQuarterTimes()); setCurrentQ('QT1'); setTimerSec(0); setOnCourt(true);
+    setMatchDate(''); setOpponent(''); setMatchScore(''); setStarter(false);
+    setMatchId(null); setSavedSig('');
+    setTab('match');
+    flash('Nouveau match prêt'); vibrate(16);
+  }, [hasStats, isSaved, pauseTimer, flash, vibrate]);
 
-  // --- Derived ---
-  const pts = totals.twoMade*2 + totals.threeMade*3 + totals.ftMade;
+  const deleteMatch = useCallback((id) => {
+    const r = season.find(x=>x.id===id); if(!r) return;
+    if(!window.confirm('Supprimer de la saison le match '+(r.opponent?'contre '+r.opponent:'du '+frDate(r.date))+' ?')) return;
+    setSeason(s => s.filter(x=>x.id!==id));
+    if(id===matchId){ setMatchId(null); setSavedSig(''); }
+    flash('Match supprimé');
+  }, [season, matchId, flash]);
+
+  // --- Valeurs dérivées ---
+  const pts = ptsCalc(totals);
   const reb = totals.reboundsOff + totals.reboundsDef;
-  const eval_ = (totals.twoMade*2 + totals.threeMade*3 + totals.ftMade + reb + totals.assists + totals.interceptions + totals.blocks)
-    - ((totals.twoAttempted-totals.twoMade)+(totals.threeAttempted-totals.threeMade)+(totals.ftAttempted-totals.ftMade)+totals.turnovers);
+  const eval_ = evalCalc(totals);
 
-  const displayName = (playerName.trim() ? playerName.trim() : 'Joueur') + (playerNumber.trim() ? ' · #'+playerNumber.trim() : '');
-
-  // --- Exports ---
+  // --- Exports du match ---
   const buildCsv = useCallback(() => {
-    const qtNow = {...quarterTimes, [currentQ]: timerSec};
-    const ptNow = {...playTime.quarterTimes}; // already accrued live
     const s = totals;
-    const ptsv = s.twoMade*2+s.threeMade*3+s.ftMade;
     const lines = [];
-    lines.push(['Joueur', playerName||'', 'Numéro', playerNumber||''].join(';'));
-    lines.push(['Date', matchDate||'', 'Adversaire', opponent||'', 'Score', matchScore||''].join(';'));
+    lines.push(['Joueur', playerName||'', 'Numéro', playerNumber||'', '5 de départ', starter?'Oui':'Non'].map(csvCell).join(';'));
+    lines.push(['Date', matchDate||'', 'Adversaire', opponent||'', 'Score', matchScore||''].map(csvCell).join(';'));
     lines.push('');
-    lines.push(['Temps','PTS','EVAL','2P M','2P T','%2P','3P M','3P T','%3P','LF M','LF T','%LF','RO','RD','REB','PDS','INT','CTR','BP','F'].join(';'));
+    lines.push(['Temps','PTS','EVAL','2P Int M','2P Int T','%2P Int','2P Ext M','2P Ext T','%2P Ext','3P M','3P T','%3P','LF M','LF T','%LF','RO','RD','REB','PDS','INT','CTR','BP','F','F prov'].join(';'));
     lines.push([
-      fmt(playTime.total||0), ptsv, eval_,
-      s.twoMade, s.twoAttempted, pct(s.twoMade,s.twoAttempted),
+      fmt(playTime.total||0), pts, eval_,
+      s.twoIntMade, s.twoIntAttempted, pct(s.twoIntMade,s.twoIntAttempted),
+      s.twoExtMade, s.twoExtAttempted, pct(s.twoExtMade,s.twoExtAttempted),
       s.threeMade, s.threeAttempted, pct(s.threeMade,s.threeAttempted),
       s.ftMade, s.ftAttempted, pct(s.ftMade,s.ftAttempted),
-      s.reboundsOff, s.reboundsDef, reb, s.assists, s.interceptions, s.blocks, s.turnovers, s.fouls
+      s.reboundsOff, s.reboundsDef, reb, s.assists, s.interceptions, s.blocks, s.turnovers, s.fouls, s.foulsDrawn
     ].join(';'));
     lines.push('');
-    lines.push(['Détail par période'].join(';'));
-    lines.push(['Période','Temps','PTS','2M','2T','3M','3T','LFM','LFT','RO','RD','PDS','INT','CTR','BP','F'].join(';'));
+    lines.push('Détail par période');
+    lines.push(['Période','Temps','PTS','2Int M','2Int T','2Ext M','2Ext T','3M','3T','LFM','LFT','RO','RD','PDS','INT','CTR','BP','F','F prov'].join(';'));
     Q_KEYS.forEach(q => {
       const r = quarterStats[q] || {...INIT_COUNTERS};
-      const p = ptsCalc(r);
-      lines.push([
-        q, fmt(ptNow[q]||0), p,
-        r.twoMade, r.twoAttempted, r.threeMade, r.threeAttempted, r.ftMade, r.ftAttempted,
-        r.reboundsOff, r.reboundsDef, r.assists, r.interceptions, r.blocks, r.turnovers, r.fouls
-      ].join(';'));
+      lines.push([q, fmt(playTime.quarterTimes[q]||0), ptsCalc(r), r.twoIntMade, r.twoIntAttempted, r.twoExtMade, r.twoExtAttempted,
+        r.threeMade, r.threeAttempted, r.ftMade, r.ftAttempted, r.reboundsOff, r.reboundsDef, r.assists, r.interceptions, r.blocks, r.turnovers, r.fouls, r.foulsDrawn].join(';'));
     });
     return lines.join('\n');
-  }, [totals, quarterStats, playTime, quarterTimes, currentQ, timerSec, playerName, playerNumber, matchDate, opponent, matchScore, reb, eval_]);
+  }, [totals, quarterStats, playTime, playerName, playerNumber, starter, matchDate, opponent, matchScore, pts, reb, eval_]);
 
   const buildHtml = useCallback(() => {
     const s = totals;
-    const ptsv = s.twoMade*2+s.threeMade*3+s.ftMade;
     let h = '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Stats joueur</title><style>'+
       'body{font-family:Arial,sans-serif;padding:18px;color:#111}h1,h2{margin:0 0 12px}table{border-collapse:collapse;width:100%;margin:10px 0 22px}th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:center}th{background:#ff7a1a;color:#fff}td:first-child{text-align:left}.meta td{border:none;padding:3px 0;text-align:left}.pc{font-weight:bold;background:#f3f4f6;text-align:left}</style></head><body>';
     h += '<h1>'+esc(playerName||'Joueur')+(playerNumber?' · #'+esc(playerNumber):'')+'</h1>';
-    h += '<table class="meta"><tr><td><b>Date</b></td><td>'+esc(matchDate)+'</td></tr><tr><td><b>Adversaire</b></td><td>'+esc(opponent)+'</td></tr><tr><td><b>Score</b></td><td>'+esc(matchScore)+'</td></tr><tr><td><b>Temps de jeu</b></td><td>'+fmt(playTime.total||0)+'</td></tr></table>';
-    h += '<h2>Résumé</h2><table><tr><th>PTS</th><th>EVAL</th><th>2P</th><th>%2P</th><th>3P</th><th>%3P</th><th>LF</th><th>%LF</th><th>REB</th><th>PDS</th><th>INT</th><th>CTR</th><th>BP</th><th>F</th></tr>';
-    h += '<tr><td>'+ptsv+'</td><td>'+eval_+'</td><td>'+s.twoMade+'/'+s.twoAttempted+'</td><td>'+esc(pct(s.twoMade,s.twoAttempted))+'</td><td>'+s.threeMade+'/'+s.threeAttempted+'</td><td>'+esc(pct(s.threeMade,s.threeAttempted))+'</td><td>'+s.ftMade+'/'+s.ftAttempted+'</td><td>'+esc(pct(s.ftMade,s.ftAttempted))+'</td><td>'+reb+'</td><td>'+s.assists+'</td><td>'+s.interceptions+'</td><td>'+s.blocks+'</td><td>'+s.turnovers+'</td><td>'+s.fouls+'</td></tr></table>';
-    h += '<h2>Détail par période</h2><table><tr><th>Période</th><th>Temps</th><th>PTS</th><th>2M</th><th>2T</th><th>3M</th><th>3T</th><th>LFM</th><th>LFT</th><th>RO</th><th>RD</th><th>PDS</th><th>INT</th><th>CTR</th><th>BP</th><th>F</th></tr>';
+    h += '<table class="meta"><tr><td><b>Date</b></td><td>'+esc(matchDate)+'</td></tr><tr><td><b>Adversaire</b></td><td>'+esc(opponent)+'</td></tr><tr><td><b>Score</b></td><td>'+esc(matchScore)+'</td></tr><tr><td><b>5 de départ</b></td><td>'+(starter?'Oui':'Non')+'</td></tr><tr><td><b>Temps de jeu</b></td><td>'+fmt(playTime.total||0)+'</td></tr></table>';
+    h += '<h2>Résumé</h2><table><tr><th>PTS</th><th>EVAL</th><th>2P int</th><th>2P ext</th><th>3P</th><th>LF</th><th>REB</th><th>PDS</th><th>INT</th><th>CTR</th><th>BP</th><th>F</th><th>F prov</th></tr>';
+    const sh=(m,a)=>m+'/'+a+(a?' ('+esc(pctMini(m,a))+')':'');
+    h += '<tr><td>'+pts+'</td><td>'+eval_+'</td><td>'+sh(s.twoIntMade,s.twoIntAttempted)+'</td><td>'+sh(s.twoExtMade,s.twoExtAttempted)+'</td><td>'+sh(s.threeMade,s.threeAttempted)+'</td><td>'+sh(s.ftMade,s.ftAttempted)+'</td><td>'+reb+'</td><td>'+s.assists+'</td><td>'+s.interceptions+'</td><td>'+s.blocks+'</td><td>'+s.turnovers+'</td><td>'+s.fouls+'</td><td>'+s.foulsDrawn+'</td></tr></table>';
+    h += '<h2>Détail par période</h2><table><tr><th>Période</th><th>Temps</th><th>PTS</th><th>2P int</th><th>2P ext</th><th>3P</th><th>LF</th><th>RO</th><th>RD</th><th>PDS</th><th>INT</th><th>CTR</th><th>BP</th><th>F</th><th>F prov</th></tr>';
     Q_KEYS.forEach(q => {
       const r = quarterStats[q] || {...INIT_COUNTERS};
-      h += '<tr><td class="pc">'+esc(q)+'</td><td>'+fmt((playTime.quarterTimes[q])||0)+'</td><td>'+ptsCalc(r)+'</td><td>'+r.twoMade+'</td><td>'+r.twoAttempted+'</td><td>'+r.threeMade+'</td><td>'+r.threeAttempted+'</td><td>'+r.ftMade+'</td><td>'+r.ftAttempted+'</td><td>'+r.reboundsOff+'</td><td>'+r.reboundsDef+'</td><td>'+r.assists+'</td><td>'+r.interceptions+'</td><td>'+r.blocks+'</td><td>'+r.turnovers+'</td><td>'+r.fouls+'</td></tr>';
+      h += '<tr><td class="pc">'+esc(q)+'</td><td>'+fmt(playTime.quarterTimes[q]||0)+'</td><td>'+ptsCalc(r)+'</td><td>'+r.twoIntMade+'/'+r.twoIntAttempted+'</td><td>'+r.twoExtMade+'/'+r.twoExtAttempted+'</td><td>'+r.threeMade+'/'+r.threeAttempted+'</td><td>'+r.ftMade+'/'+r.ftAttempted+'</td><td>'+r.reboundsOff+'</td><td>'+r.reboundsDef+'</td><td>'+r.assists+'</td><td>'+r.interceptions+'</td><td>'+r.blocks+'</td><td>'+r.turnovers+'</td><td>'+r.fouls+'</td><td>'+r.foulsDrawn+'</td></tr>';
     });
     h += '</table></body></html>';
     return h;
-  }, [totals, quarterStats, playTime, playerName, playerNumber, matchDate, opponent, matchScore, reb, eval_]);
+  }, [totals, quarterStats, playTime, playerName, playerNumber, starter, matchDate, opponent, matchScore, pts, reb, eval_]);
 
-  function ptsCalc(r){ return r.twoMade*2 + r.threeMade*3 + r.ftMade; }
+  // --- Export saison : une ligne par match, colonnes FBI puis colonnes en plus ---
+  const buildSeasonCsv = useCallback(() => {
+    const head = ['Date','Adversaire','Score','N° Maillot','NOM Prénom','5 de départ','Tps de jeu','Nb Pts Marqués','Nb Tirs Réussis','3 Pts Réussis','2 Int Réussis','2 Ext Réussis','LF Réussis','Ftes Com',
+      '3 Pts Tentés','2 Int Tentés','2 Ext Tentés','LF Tentés','Rebonds Off','Rebonds Déf','Passes D','Interceptions','Contres','Balles Perdues','Fautes Provoquées','Évaluation'];
+    const rows = season.map(r => { const t={...INIT_COUNTERS, ...r.totals};
+      return [r.date, r.opponent, r.score, r.number, r.name, r.starter?'X':'', fmt(r.time), ptsCalc(t), t.twoIntMade+t.twoExtMade+t.threeMade, t.threeMade, t.twoIntMade, t.twoExtMade, t.ftMade, t.fouls,
+        t.threeAttempted, t.twoIntAttempted, t.twoExtAttempted, t.ftAttempted, t.reboundsOff, t.reboundsDef, t.assists, t.interceptions, t.blocks, t.turnovers, t.foulsDrawn, evalCalc(t)].map(csvCell).join(';'); });
+    return [head.join(';'), ...rows].join('\n');
+  }, [season]);
 
+  const fileBase = () => 'stats_'+(slugify(playerName)||'joueur')+(matchDate?'_'+matchDate:'');
   const handleCopy = useCallback(() => {
     const csv = buildCsv();
     copyText(csv).then(()=>flash('CSV copié')).catch(()=>window.prompt('Copie le CSV :', csv));
   }, [buildCsv, flash]);
 
-  const fileBase = () => 'stats_'+(slugify(playerName)||'joueur')+(matchDate?'_'+matchDate:'');
-
-  // ====== RENDER ======
-  const shootCards = [
-    {key:'two', title:'2 PTS', val:totals.twoMade*2, sub:totals.twoMade+'/'+totals.twoAttempted+' · '+pctMini(totals.twoMade,totals.twoAttempted)},
-    {key:'three', title:'3 PTS', val:totals.threeMade*3, sub:totals.threeMade+'/'+totals.threeAttempted+' · '+pctMini(totals.threeMade,totals.threeAttempted)},
-    {key:'ft', title:'LF', val:totals.ftMade, sub:totals.ftMade+'/'+totals.ftAttempted+' · '+pctMini(totals.ftMade,totals.ftAttempted)}
+  // ====== ONGLET MATCH (tient sur un écran) ======
+  const shotCards = [
+    {key:'int', title:'2 INT', pts:totals.twoIntMade*2, m:totals.twoIntMade, a:totals.twoIntAttempted},
+    {key:'ext', title:'2 EXT', pts:totals.twoExtMade*2, m:totals.twoExtMade, a:totals.twoExtAttempted},
+    {key:'three', title:'3 PTS', pts:totals.threeMade*3, m:totals.threeMade, a:totals.threeAttempted},
+    {key:'ft', title:'LF', pts:totals.ftMade, m:totals.ftMade, a:totals.ftAttempted}
   ];
-
-  // --- MATCH TAB ---
-  const matchView = e('div', null,
-    e('div', {className:'sec-title'}, 'Tirs'),
-    e('div', {className:'shoot-grid'},
-      shootCards.map(c => e('div', {className:'shoot-card', key:c.key, style:{'--accent':COLORS[c.key]}},
-        e('div', {className:'shoot-head'},
-          e('div', {className:'shoot-title'}, c.title),
-          e('div', {className:'shoot-val'}, c.val)
-        ),
-        e('div', {className:'shoot-sub'}, c.sub),
-        e('div', {className:'shoot-btns'},
-          e('button', {className:'sbtn plus', onClick:()=>addShot(c.key,true)}, '✓'),
-          e('button', {className:'sbtn minus', onClick:()=>addShot(c.key,false)}, '✕')
+  const gameBtns = [
+    ['reboundsOff','Reb. off',COLORS.reb], ['reboundsDef','Reb. déf',COLORS.reb], ['assists','Passe déc.',COLORS.ast], ['interceptions','Intercep.',COLORS.def],
+    ['blocks','Contre',COLORS.def], ['turnovers','B. perdue',COLORS.misc], ['foulsDrawn','F. provoq.',COLORS.ft], ['fouls','Faute',COLORS.foul]
+  ];
+  const matchView = e('div', {className:'mv'},
+    e('div', {className:'shots'},
+      shotCards.map(c => e('div', {className:'sc', key:c.key, style:{'--accent':COLORS[c.key]}},
+        e('div', {className:'sc-head'}, e('div', {className:'sc-title'}, c.title), e('div', {className:'sc-val'}, c.pts)),
+        e('div', {className:'sc-sub'}, c.m+'/'+c.a+' · '+pctMini(c.m,c.a)),
+        e('div', {className:'sc-btns'},
+          e('button', {className:'sbtn plus', 'aria-label':c.title+' réussi', onClick:()=>addShot(c.key,true)}, '✓'),
+          e('button', {className:'sbtn minus', 'aria-label':c.title+' manqué', onClick:()=>addShot(c.key,false)}, '✕')
         )
       ))
     ),
-    e('div', {className:'sec-title'}, 'Jeu'),
-    e('div', {className:'tiles'},
-      e('div', {className:'tile', style:{'--accent':COLORS.reb}},
-        e('div', {className:'tile-title'}, 'Rebonds'),
-        e('div', {className:'tile-row two'},
-          e('button', {className:'tbtn', onClick:()=>addOne('reboundsOff')}, e('span',{className:'tbtn-l'},'Off'), e('span',{className:'tbtn-v'}, totals.reboundsOff)),
-          e('button', {className:'tbtn', onClick:()=>addOne('reboundsDef')}, e('span',{className:'tbtn-l'},'Déf'), e('span',{className:'tbtn-v'}, totals.reboundsDef))
-        )
-      ),
-      e('div', {className:'tile', style:{'--accent':COLORS.def}},
-        e('div', {className:'tile-title'}, 'Défense'),
-        e('div', {className:'tile-row two'},
-          e('button', {className:'tbtn', onClick:()=>addOne('interceptions')}, e('span',{className:'tbtn-l'},'Inter.'), e('span',{className:'tbtn-v'}, totals.interceptions)),
-          e('button', {className:'tbtn', onClick:()=>addOne('blocks')}, e('span',{className:'tbtn-l'},'Contre'), e('span',{className:'tbtn-v'}, totals.blocks))
-        )
-      ),
-      e('div', {className:'tile', style:{'--accent':COLORS.ast}},
-        e('div', {className:'tile-title'}, 'Passes déc.'),
-        e('div', {className:'tile-row'},
-          e('button', {className:'tbtn', onClick:()=>addOne('assists')}, e('span',{className:'tbtn-l'},'Passe'), e('span',{className:'tbtn-v'}, totals.assists))
-        )
-      ),
-      e('div', {className:'tile', style:{'--accent':COLORS.misc}},
-        e('div', {className:'tile-title'}, 'Divers'),
-        e('div', {className:'tile-row two'},
-          e('button', {className:'tbtn', onClick:()=>addOne('turnovers')}, e('span',{className:'tbtn-l'},'B. perdue'), e('span',{className:'tbtn-v'}, totals.turnovers)),
-          e('button', {className:'tbtn', onClick:()=>addOne('fouls')}, e('span',{className:'tbtn-l'},'Faute'), e('span',{className:'tbtn-v'}, totals.fouls))
-        )
-      )
+    e('div', {className:'game'},
+      gameBtns.map(([k,l,col]) => e('button', {key:k, className:'gb'+(k==='fouls'&&totals.fouls>=3?' warn':''), style:{'--accent':col}, onClick:()=>addOne(k)},
+        e('span', {className:'gb-l'}, l), e('span', {className:'gb-v'}, totals[k])))
     ),
-    e('div', {className:'quick-actions'},
-      e('button', {className:'qa', onClick:handleUndo}, '↶ Annuler'),
-      e('button', {className:'qa danger', onClick:handleReset}, '↺ Réinitialiser')
-    )
+    e('button', {className:'undo', onClick:handleUndo}, '↶ Annuler la dernière action')
   );
 
-  // --- JOUEUR TAB ---
+  // ====== ONGLET JOUEUR ======
   const joueurView = e('div', null,
     e('div', {className:'sec-title'}, 'Le joueur'),
     e('div', {className:'card'},
-      e('div', {className:'big-jersey'},
-        e(JerseySvg),
-        e('div', {className:'jn'}, (playerNumber||'').slice(0,2))
-      ),
+      e('div', {className:'big-jersey'}, e(JerseySvg), e('div', {className:'jn'}, (playerNumber||'').slice(0,2))),
       e('div', {className:'field-row'},
-        e('div', {className:'field'},
-          e('label', null, 'Numéro'),
-          e('input', {type:'text', inputMode:'numeric', maxLength:2, placeholder:'N°', value:playerNumber,
-            onChange:ev=>setPlayerNumber(ev.target.value.replace(/[^0-9]/g,'').slice(0,2))})
-        ),
-        e('div', {className:'field'},
-          e('label', null, 'Nom du joueur'),
-          e('input', {type:'text', maxLength:24, placeholder:'Prénom Nom', value:playerName,
-            onChange:ev=>setPlayerName(ev.target.value), autoComplete:'off'})
-        )
+        e('div', {className:'field'}, e('label', {htmlFor:'f-num'}, 'Numéro'),
+          e('input', {id:'f-num', type:'text', inputMode:'numeric', maxLength:2, placeholder:'N°', value:playerNumber,
+            onChange:ev=>setPlayerNumber(ev.target.value.replace(/[^0-9]/g,'').slice(0,2))})),
+        e('div', {className:'field'}, e('label', {htmlFor:'f-name'}, 'Nom du joueur'),
+          e('input', {id:'f-name', type:'text', maxLength:30, placeholder:'NOM Prénom', value:playerName, onChange:ev=>setPlayerName(ev.target.value), autoComplete:'off'}))
       )
     ),
     e('div', {className:'sec-title'}, 'Le match'),
     e('div', {className:'card'},
-      e('div', {className:'field'},
-        e('label', null, 'Date'),
-        e('input', {type:'date', value:matchDate, onChange:ev=>setMatchDate(ev.target.value)})
-      ),
-      e('div', {className:'field'},
-        e('label', null, 'Adversaire'),
-        e('input', {type:'text', maxLength:40, placeholder:'Équipe adverse', value:opponent,
-          onChange:ev=>setOpponent(ev.target.value), autoComplete:'off'})
-      ),
-      e('div', {className:'field'},
-        e('label', null, 'Score final'),
-        e('input', {type:'text', maxLength:20, placeholder:'ex. 62 - 58', value:matchScore,
-          onChange:ev=>setMatchScore(ev.target.value), autoComplete:'off'})
-      )
+      e('div', {className:'field'}, e('label', {htmlFor:'f-date'}, 'Date'),
+        e('input', {id:'f-date', type:'date', value:matchDate, onChange:ev=>setMatchDate(ev.target.value)})),
+      e('div', {className:'field'}, e('label', {htmlFor:'f-opp'}, 'Adversaire'),
+        e('input', {id:'f-opp', type:'text', maxLength:40, placeholder:'Équipe adverse', value:opponent, onChange:ev=>setOpponent(ev.target.value), autoComplete:'off'})),
+      e('div', {className:'field'}, e('label', {htmlFor:'f-score'}, 'Score final'),
+        e('input', {id:'f-score', type:'text', maxLength:20, placeholder:'ex. 62 - 58', value:matchScore, onChange:ev=>setMatchScore(ev.target.value), autoComplete:'off'})),
+      e('div', {className:'field'}, e('label', null, '5 de départ'),
+        e('button', {className:'switch'+(starter?' on':''), 'aria-pressed':starter, onClick:()=>setStarter(v=>!v)},
+          e('span', null, 'Titulaire ce match'), e('span', {className:'pill'}, starter?'Oui':'Non')))
     ),
     e('div', {className:'quick-actions'},
-      e('button', {className:'qa danger full', onClick:handleReset}, '↺ Nouveau match (réinitialiser les stats)')
-    )
+      e('button', {className:'qa primary', onClick:saveMatch}, isSaved ? '✓ Enregistré' : '💾 Enregistrer dans la saison'),
+      e('button', {className:'qa danger', onClick:newMatch}, '↺ Nouveau match')
+    ),
+    e('div', {className:'saved-state'+(isSaved?' ok':'')}, isSaved ? 'Ce match est enregistré dans la saison.' : (matchId ? 'Modifié depuis le dernier enregistrement.' : 'Ce match n’est pas encore enregistré dans la saison.'))
   );
 
-  // --- RESUME TAB ---
+  // ====== ONGLET RÉSUMÉ ======
   const sLines = [
     ['Points', pts, ''],
     ['Évaluation', eval_, ''],
-    ['Tirs à 2 pts', totals.twoMade+'/'+totals.twoAttempted, pct(totals.twoMade,totals.twoAttempted)],
+    ['2 pts intérieur', totals.twoIntMade+'/'+totals.twoIntAttempted, pct(totals.twoIntMade,totals.twoIntAttempted)],
+    ['2 pts extérieur', totals.twoExtMade+'/'+totals.twoExtAttempted, pct(totals.twoExtMade,totals.twoExtAttempted)],
     ['Tirs à 3 pts', totals.threeMade+'/'+totals.threeAttempted, pct(totals.threeMade,totals.threeAttempted)],
     ['Lancers francs', totals.ftMade+'/'+totals.ftAttempted, pct(totals.ftMade,totals.ftAttempted)],
-    ['Rebonds (O/D)', reb, totals.reboundsOff+' off · '+totals.reboundsDef+' déf'],
+    ['Rebonds', reb, totals.reboundsOff+' off · '+totals.reboundsDef+' déf'],
     ['Passes décisives', totals.assists, ''],
     ['Interceptions', totals.interceptions, ''],
     ['Contres', totals.blocks, ''],
     ['Balles perdues', totals.turnovers, ''],
-    ['Fautes', totals.fouls, ''],
-    ['Temps de jeu', fmt(playTime.total||0), '']
+    ['Fautes commises', totals.fouls, ''],
+    ['Fautes provoquées', totals.foulsDrawn, ''],
+    ['Temps de jeu', fmt(playTime.total||0), starter?'titulaire':'']
   ];
 
-  const liveQuarterTimes = {...playTime.quarterTimes};
+  // moyennes de saison
+  const N = season.length;
+  const sum = {...INIT_COUNTERS}; let sumTime = 0, sumPts = 0, sumEval = 0;
+  season.forEach(r => { const t={...INIT_COUNTERS, ...r.totals}; Object.keys(sum).forEach(k=>sum[k]+=t[k]); sumTime+=r.time||0; sumPts+=ptsCalc(t); sumEval+=evalCalc(t); });
+  const per = v => N ? dec(v/N) : '–';
+  const seasonLines = [
+    ['Points / match', per(sumPts), ''],
+    ['Évaluation / match', per(sumEval), ''],
+    ['Temps de jeu / match', N?fmt(Math.round(sumTime/N)):'–', ''],
+    ['2 pts intérieur', sum.twoIntMade+'/'+sum.twoIntAttempted, pct(sum.twoIntMade,sum.twoIntAttempted)],
+    ['2 pts extérieur', sum.twoExtMade+'/'+sum.twoExtAttempted, pct(sum.twoExtMade,sum.twoExtAttempted)],
+    ['Tirs à 3 pts', sum.threeMade+'/'+sum.threeAttempted, pct(sum.threeMade,sum.threeAttempted)],
+    ['Lancers francs', sum.ftMade+'/'+sum.ftAttempted, pct(sum.ftMade,sum.ftAttempted)],
+    ['Rebonds / match', per(sum.reboundsOff+sum.reboundsDef), ''],
+    ['Passes déc. / match', per(sum.assists), ''],
+    ['Balles perdues / match', per(sum.turnovers), ''],
+    ['Fautes / match', per(sum.fouls), 'provoquées : '+per(sum.foulsDrawn)]
+  ];
+  const statCard = lines => e('div', {className:'card'}, lines.map((l,i) => e('div', {className:'stat-line', key:i},
+    e('div', {className:'k'}, l[0]), e('div', {className:'v'}, l[1], l[2] ? e('small', null, l[2]) : null))));
 
   const resumeView = e('div', null,
     e('div', {className:'sec-title'}, 'Bilan du match'),
-    e('div', {className:'card'},
-      sLines.map((l,i) => e('div', {className:'stat-line', key:i},
-        e('div', {className:'k'}, l[0]),
-        e('div', {className:'v'}, l[1], l[2] ? e('small', null, l[2]) : null)
-      ))
-    ),
+    statCard(sLines),
     e('div', {className:'sec-title'}, 'Par période'),
     e('div', {className:'card'},
       e('table', {className:'qt-table'},
-        e('thead', null, e('tr', null,
-          e('th', null, 'Pér.'), e('th', null, 'PTS'), e('th', null, 'Temps'),
-          e('th', null, 'REB'), e('th', null, 'PDS'), e('th', null, 'INT'), e('th', null, 'F')
-        )),
-        e('tbody', null, Q_KEYS.map(q => {
-          const r = quarterStats[q] || {...INIT_COUNTERS};
-          return e('tr', {key:q},
-            e('td', null, q),
-            e('td', null, ptsCalc(r)),
-            e('td', null, fmt(liveQuarterTimes[q]||0)),
-            e('td', null, r.reboundsOff+r.reboundsDef),
-            e('td', null, r.assists),
-            e('td', null, r.interceptions),
-            e('td', null, r.fouls)
-          );
-        }))
+        e('thead', null, e('tr', null, ['Pér.','PTS','Temps','REB','PDS','F','F prov'].map(h=>e('th',{key:h},h)))),
+        e('tbody', null, Q_KEYS.map(q => { const r = quarterStats[q] || {...INIT_COUNTERS};
+          return e('tr', {key:q}, e('td', null, q), e('td', null, ptsCalc(r)), e('td', null, fmt(playTime.quarterTimes[q]||0)),
+            e('td', null, r.reboundsOff+r.reboundsDef), e('td', null, r.assists), e('td', null, r.fouls), e('td', null, r.foulsDrawn)); }))
       )
     ),
-    e('div', {className:'sec-title'}, 'Exporter / partager'),
+    e('div', {className:'quick-actions'},
+      e('button', {className:'qa primary full', onClick:saveMatch}, isSaved ? '✓ Match enregistré dans la saison' : '💾 Enregistrer ce match dans la saison')
+    ),
+    e('div', {className:'sec-title'}, 'Exporter ce match'),
     e('div', {className:'export-grid'},
       e('button', {className:'exp', onClick:handleCopy}, e('span',{className:'ico'},'📋'), 'Copier'),
       e('button', {className:'exp', onClick:()=>dlFile(buildCsv(),'text/csv;charset=utf-8;', fileBase()+'.csv')}, e('span',{className:'ico'},'📄'), 'CSV'),
       e('button', {className:'exp', onClick:()=>dlFile(buildHtml(),'text/html;charset=utf-8;', fileBase()+'.html')}, e('span',{className:'ico'},'🌐'), 'Tableau')
     ),
+    e('div', {className:'sec-title'}, 'Saison · '+N+' match'+(N>1?'s':'')),
+    N===0
+      ? e('div', {className:'card'}, e('p', {className:'empty'}, 'Aucun match enregistré. À la fin de chaque match, touchez « Enregistrer dans la saison » : les moyennes et l’export de la saison apparaîtront ici.'))
+      : e('div', null,
+          statCard(seasonLines),
+          e('div', {className:'card', style:{marginTop:'10px'}},
+            e('table', {className:'qt-table'},
+              e('thead', null, e('tr', null, ['Date','PTS','Adversaire','EVAL',''].map((h,i)=>e('th',{key:i},h)))),
+              e('tbody', null, season.map(r => { const t={...INIT_COUNTERS, ...r.totals};
+                return e('tr', {key:r.id}, e('td', null, frDate(r.date)), e('td', null, ptsCalc(t)),
+                  e('td', {style:{textAlign:'left'}}, r.opponent||'–'), e('td', null, evalCalc(t)),
+                  e('td', null, e('button', {className:'del', 'aria-label':'Supprimer ce match', onClick:()=>deleteMatch(r.id)}, '✕'))); }))
+            )
+          ),
+          e('div', {className:'export-grid', style:{gridTemplateColumns:'1fr 1fr'}},
+            e('button', {className:'exp', onClick:()=>{ const c=buildSeasonCsv(); copyText(c).then(()=>flash('Saison copiée')).catch(()=>window.prompt('Copie la saison :', c)); }}, e('span',{className:'ico'},'📋'), 'Copier la saison'),
+            e('button', {className:'exp', onClick:()=>dlFile(buildSeasonCsv(),'text/csv;charset=utf-8;', 'saison_'+(slugify(playerName)||'joueur')+'.csv')}, e('span',{className:'ico'},'📊'), 'Saison (Excel / CSV)')
+          )
+        ),
     e('div', {className:'footer'},
-      e('a', {className:'kofi', href:'https://ko-fi.com/fredericdupuy', target:'_blank', rel:'noopener noreferrer'}, '☕ Soutenir l\u2019appli'),
+      e('a', {className:'kofi', href:'https://ko-fi.com/fredericdupuy', target:'_blank', rel:'noopener noreferrer'}, '☕ Soutenir l’appli'),
       e('div', {className:'kofi-note'}, 'Application gratuite. Un don aide à la faire vivre, merci !'),
-      e('div', {className:'pi'}, '© 2025 Frédéric Dupuy — Œuvre protégée par le droit d\u2019auteur (CPI). Toute reproduction ou utilisation commerciale sans autorisation est interdite.')
+      e('div', {className:'pi'}, '© 2025 Frédéric Dupuy — Œuvre protégée par le droit d’auteur (CPI). Toute reproduction ou utilisation commerciale sans autorisation est interdite.')
     )
   );
 
   return e('div', {className:'app'},
-    // Header ticker (always visible)
     e('div', {className:'topwrap'},
       e('div', {className:'ticker'},
-        e('div', {className:'ticker-top'},
-          e('div', {className:'brand'},
-            e('div', {className:'brand-dot'}, '🏀'),
-            e('div', null,
-              e('div', {className:'brand-name'}, 'STATS JOUEUR'),
-              e('div', {className:'brand-sub'}, 'Suivi en direct')
-            )
-          ),
-          e('div', {className:'qt-pill'+(timerRunning?' run':'')},
-            e('span', {className:'dot'}),
-            currentQ
-          )
-        ),
-        e('div', {className:'ticker-main'},
+        e('div', {className:'t1'},
           e('div', null,
             e('div', {className:'player-name'}, (playerName.trim()||'Joueur') + (playerNumber.trim()?' #'+playerNumber.trim():'')),
-            e('div', {className:'player-meta'}, (opponent.trim()? 'vs '+opponent.trim() : 'Aucun adversaire') + ' · ' + fmt(playTime.total||0))
+            e('div', {className:'player-meta'},
+              e('b', {className:onCourt?'on':'off'}, onCourt?'● En jeu':'○ Banc'),
+              ' · '+fmt(playTime.total||0)+' joués'+(opponent.trim()?' · vs '+opponent.trim():''))
           ),
-          e('div', null,
-            e('div', {className:'pts-big'}, pts),
-            e('div', {className:'pts-label'}, 'Points')
-          )
-        ),
-        e('div', {className:'minis'},
-          [['reb',reb,'REB'],['ast',totals.assists,'PDS'],['int',totals.interceptions,'INT'],['ctr',totals.blocks,'CTR'],['bp',totals.turnovers,'BP'],['ev',eval_,'EVAL']]
-            .map(([k,v,l]) => e('div', {className:'mini', key:k},
-              e('div', {className:'mini-v'}, v),
-              e('div', {className:'mini-l'}, l)
-            ))
+          e('div', {className:'ptsbox'}, e('div', {className:'pts-big'}, pts), e('div', {className:'pts-label'}, 'Points'))
         ),
         e('div', {className:'chrono'},
           e('div', {className:'chrono-time'+(timerRunning?' run':'')}, fmt(timerSec)),
           e('button', {className:'chrono-btn '+(timerRunning?'pause':'play'), onClick:toggleTimer}, timerRunning?'⏸ PAUSE':'▶ DÉPART'),
-          e('button', {className:'chrono-reset', onClick:resetTimer}, '↺')
+          e('button', {className:'chrono-reset', 'aria-label':'Remettre le chrono du quart-temps à zéro', onClick:resetTimer}, '↺'),
+          e('button', {className:'court-btn '+(onCourt?'on':'off'), onClick:toggleCourt, 'aria-pressed':onCourt}, onCourt?'⇄ SORTIE':'⇄ ENTRÉE')
         ),
         e('div', {className:'qt-switch'},
-          Q_KEYS.map(q => e('button', {
-            key:q, className:'qt-tab'+(currentQ===q?' active':''),
-            onClick:()=>changeQuarter(q)
-          }, q==='OT'?'OT':'QT'+q.slice(2)))
+          Q_KEYS.map(q => e('button', {key:q, className:'qt-tab'+(currentQ===q?' active':''), onClick:()=>changeQuarter(q)}, q==='OT'?'PROL.':'QT'+q.slice(2)))
         )
       )
     ),
-
-    // Scrollable content per tab
-    e('div', {className:'scroll'},
+    e('div', {className:'scroll'+(tab==='match'?' fit':'')},
       tab==='match' && matchView,
       tab==='joueur' && joueurView,
       tab==='resume' && resumeView
     ),
-
-    // Bottom tab bar
     e('div', {className:'tabbar'},
-      e('button', {className:'tab'+(tab==='match'?' active':''), onClick:()=>{setTab('match');vibrate(8);}},
-        e('span',{className:'ti'},'🎯'), e('span',{className:'tl'},'Match')),
-      e('button', {className:'tab'+(tab==='joueur'?' active':''), onClick:()=>{setTab('joueur');vibrate(8);}},
-        e('span',{className:'ti'},'👕'), e('span',{className:'tl'},'Joueur')),
-      e('button', {className:'tab'+(tab==='resume'?' active':''), onClick:()=>{setTab('resume');vibrate(8);}},
-        e('span',{className:'ti'},'📊'), e('span',{className:'tl'},'Résumé'))
+      e('button', {className:'tab'+(tab==='match'?' active':''), onClick:()=>{setTab('match');vibrate(8);}}, e('span',{className:'ti'},'🎯'), e('span',{className:'tl'},'Match')),
+      e('button', {className:'tab'+(tab==='joueur'?' active':''), onClick:()=>{setTab('joueur');vibrate(8);}}, e('span',{className:'ti'},'👕'), e('span',{className:'tl'},'Joueur')),
+      e('button', {className:'tab'+(tab==='resume'?' active':''), onClick:()=>{setTab('resume');vibrate(8);}}, e('span',{className:'ti'},'📊'), e('span',{className:'tl'},'Résumé'))
     ),
-
-    notice && e('div', {className:'toast'}, notice)
+    notice && e('div', {className:'toast'+(notice.alert?' alert':'')}, notice.msg)
   );
 }
 
